@@ -76,8 +76,23 @@ h1{font-size:26px;margin:0;letter-spacing:-.5px;font-weight:800}
 .escala span{position:absolute;transform:translateX(-50%)}
 .escala span:first-child{transform:none}.escala span:last-child{transform:translateX(-100%)}
 .estado-distancia{margin-top:12px;padding:13px;border-radius:14px;background:#f5f1fc;color:#68558c;font-size:14px;font-weight:800;text-align:center}
-.prediccion{margin:8px 0 0;min-height:18px;font-size:12px;font-weight:600;color:var(--suave);text-align:center}
-.prediccion.urgente{color:#b8506b}
+/* PREDICCION */
+.pred-cabecera{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pred-cabecera h3{margin:0}
+.pred-badge{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:800;background:var(--lavanda);color:var(--morado-osc)}
+.pred-badge.acercando{background:#ffe5eb;color:#b8506b}
+.pred-badge.alejando{background:#e2f5eb;color:#2f7d5c}
+.pred-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pred-item{background:#f8f5ff;border:1px solid #eee6fc;border-radius:15px;padding:15px;transition:background .3s,border-color .3s}
+.pred-item span{display:block;font-size:12px;color:var(--suave)}
+.pred-item strong{display:block;font-size:24px;color:var(--morado-osc);margin-top:6px;font-variant-numeric:tabular-nums}
+.pred-item small{display:block;font-size:11px;color:var(--suave);margin-top:3px}
+.pred-item.urgente{background:#fff0f3;border-color:#f6c9d3}
+.pred-item.urgente strong{color:#b8506b}
+.riesgo{margin-top:15px}
+.riesgo p{display:flex;justify-content:space-between;margin:0 0 6px;font-size:12px;font-weight:700;color:var(--suave)}
+.riesgo-barra{height:10px;border-radius:20px;background:#eae4f5;overflow:hidden}
+.riesgo-barra span{display:block;height:100%;width:0;border-radius:20px;background:var(--verde);transition:width .25s,background .3s}
 
 .grafica-caja{margin-top:16px;padding:12px 12px 8px;border-radius:14px;background:#faf8ff;border:1px solid var(--borde)}
 .grafica-caja p{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--suave);display:flex;justify-content:space-between}
@@ -146,6 +161,7 @@ footer{text-align:center;color:#9a91a8;font-size:12px;padding-top:26px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:860px){
 .panel-estacionamiento,.panel-inferior{grid-template-columns:1fr}
+.pred-grid{grid-template-columns:repeat(2,1fr)}
 .tarjetas{grid-template-columns:repeat(2,1fr)}
 header{align-items:flex-start;flex-direction:column}
 .bienvenida{flex-direction:column;align-items:flex-start;padding:22px}
@@ -243,7 +259,6 @@ header{align-items:flex-start;flex-direction:column}
         </div>
 
         <div class="estado-distancia" id="estadoDistancia">Esperando información</div>
-        <p class="prediccion" id="prediccion">Calculando velocidad...</p>
 
         <div class="grafica-caja">
             <p><span>Últimos 60 segundos</span><span>0 – 100 cm</span></p>
@@ -262,6 +277,50 @@ header{align-items:flex-start;flex-direction:column}
             <div class="fila-zona z-peligro" data-zona="peligro"><i></i><span class="nombre">Peligro</span><span class="valor">3 cm o menos</span></div>
         </div>
     </article>
+
+</section>
+
+<div class="seccion-titulo">Predicción</div>
+
+<section class="panel">
+
+    <div class="pred-cabecera">
+        <h3>Predicción de movimiento</h3>
+        <span class="pred-badge" id="predMovimiento">Esperando datos</span>
+    </div>
+
+    <div class="pred-grid">
+        <div class="pred-item">
+            <span>Velocidad</span>
+            <strong id="predVelocidad">-- cm/s</strong>
+            <small id="predSentido">--</small>
+        </div>
+        <div class="pred-item">
+            <span>Distancia prevista</span>
+            <strong id="predDistancia">-- cm</strong>
+            <small>dentro de 0.4 s</small>
+        </div>
+        <div class="pred-item" id="predContactoCaja">
+            <span>Contacto estimado</span>
+            <strong id="predContacto">--</strong>
+            <small>si mantiene la velocidad</small>
+        </div>
+        <div class="pred-item" id="predAnticipadaCaja">
+            <span>Alerta anticipada</span>
+            <strong id="predAnticipada">--</strong>
+            <small id="predAnticipadaNota">Esperando lectura</small>
+        </div>
+    </div>
+
+    <div class="riesgo">
+        <p><span>Riesgo de choque</span><span id="predRiesgoTexto">Sin datos</span></p>
+        <div class="riesgo-barra"><span id="predRiesgo"></span></div>
+    </div>
+
+    <p class="nota" style="margin-top:12px">
+        El ESP32 calcula la velocidad a partir de la distancia y el tiempo entre lecturas (filtro alfa-beta)
+        y adelanta la alerta hasta 8 cm si el automóvil se acerca rápido.
+    </p>
 
 </section>
 
@@ -319,8 +378,6 @@ header{align-items:flex-start;flex-direction:column}
         <h3>Información del sistema</h3>
         <div class="fila"><span>Sensor ultrasónico</span><span class="valor" id="sensorEstado">Esperando datos</span></div>
         <div class="fila"><span>Estado del estacionamiento</span><span class="valor" id="alertaEstado">Sin información</span></div>
-        <div class="fila"><span>Velocidad de aproximación</span><span class="valor" id="velocidad">--</span></div>
-        <div class="fila"><span>Contacto estimado en</span><span class="valor" id="contacto">--</span></div>
         <div class="fila"><span>Última actualización</span><span class="valor" id="actualizacion">--:--:--</span></div>
         <div class="fila"><span>Señal Wi-Fi del ESP32</span><span class="valor" id="wifi">--</span></div>
         <div class="fila"><span>ESP32 encendido hace</span><span class="valor" id="uptime">--</span></div>
@@ -721,45 +778,89 @@ function revisarSenal() {
         sinSenal ? "ESP32 sin enviar datos" : "En vivo · Firebase";
 }
 
+// ANTICIPACION y MAX_ADELANTO deben coincidir con main.py
+const ANTICIPACION = 0.4;
+const MAX_ADELANTO = 8;
+
 function pintarPrediccion(d, distancia) {
 
-    const caja = $("prediccion");
     const vel = d.velocidad != null ? Number(d.velocidad) : NaN;
     const ttc = d.tiempo_contacto != null ? Number(d.tiempo_contacto) : NaN;
 
-    caja.classList.remove("urgente");
+    const badge = $("predMovimiento");
+    const barra = $("predRiesgo");
+
+    badge.className = "pred-badge";
+    $("predContactoCaja").classList.remove("urgente");
+    $("predAnticipadaCaja").classList.remove("urgente");
 
     if (distancia === null || !Number.isFinite(vel)) {
-        caja.textContent = distancia === null ? "" : "Calculando velocidad...";
-        $("velocidad").textContent = "--";
-        $("contacto").textContent = "--";
+
+        badge.textContent = distancia === null ? "Sin lectura" : "Calculando...";
+        $("predVelocidad").textContent = "-- cm/s";
+        $("predSentido").textContent = "--";
+        $("predDistancia").textContent = "-- cm";
+        $("predContacto").textContent = "--";
+        $("predAnticipada").textContent = "--";
+        $("predAnticipadaNota").textContent = "Esperando lectura";
+        $("predRiesgoTexto").textContent = "Sin datos";
+        barra.style.width = "0%";
         return;
     }
 
+    // Movimiento y velocidad
     if (vel < 0) {
+        badge.textContent = "Acercándose";
+        badge.classList.add("acercando");
+        $("predSentido").textContent = "hacia el obstáculo";
+    } else if (vel > 0) {
+        badge.textContent = "Alejándose";
+        badge.classList.add("alejando");
+        $("predSentido").textContent = "lejos del obstáculo";
+    } else {
+        badge.textContent = "Detenido";
+        $("predSentido").textContent = "sin movimiento";
+    }
 
-        let texto = "Acercándose a " + Math.abs(vel).toFixed(0) + " cm/s";
+    $("predVelocidad").textContent = Math.abs(vel).toFixed(1) + " cm/s";
 
-        if (Number.isFinite(ttc)) {
-            texto += " · contacto en " + ttc.toFixed(1) + " s";
-            caja.classList.toggle("urgente", ttc < 2);
+    // Distancia prevista (misma formula que el ESP32)
+    const adelanto = vel < 0 ? Math.min(MAX_ADELANTO, -vel * ANTICIPACION) : 0;
+    $("predDistancia").textContent = Math.max(0, distancia - adelanto).toFixed(1) + " cm";
+
+    // Tiempo al contacto y riesgo
+    let riesgo = 0, texto = "Sin riesgo", color = "#3fa57a";
+
+    if (vel < 0 && Number.isFinite(ttc)) {
+
+        $("predContacto").textContent = ttc.toFixed(1) + " s";
+        riesgo = Math.max(0.08, Math.min(1, (5 - ttc) / 5));
+
+        if (ttc < 1.5) {
+            texto = "Alto"; color = "#e5576f";
+            $("predContactoCaja").classList.add("urgente");
+        } else if (ttc < 3) {
+            texto = "Medio"; color = "#e3a92f";
+        } else {
+            texto = "Bajo";
         }
 
-        caja.textContent = texto;
-        $("velocidad").textContent = Math.abs(vel).toFixed(1) + " cm/s (acercándose)";
-        $("contacto").textContent = Number.isFinite(ttc) ? ttc.toFixed(1) + " s" : "--";
-
-    } else if (vel > 0) {
-
-        caja.textContent = "Alejándose a " + vel.toFixed(0) + " cm/s";
-        $("velocidad").textContent = vel.toFixed(1) + " cm/s (alejándose)";
-        $("contacto").textContent = "Sin riesgo";
-
     } else {
+        $("predContacto").textContent = "Sin riesgo";
+    }
 
-        caja.textContent = "Automóvil detenido";
-        $("velocidad").textContent = "0 cm/s";
-        $("contacto").textContent = "Sin riesgo";
+    $("predRiesgoTexto").textContent = texto;
+    barra.style.width = (riesgo * 100) + "%";
+    barra.style.background = color;
+
+    // Alerta anticipada
+    if (d.anticipado) {
+        $("predAnticipada").textContent = "Sí";
+        $("predAnticipadaNota").textContent = "Se adelantó por la velocidad";
+        $("predAnticipadaCaja").classList.add("urgente");
+    } else {
+        $("predAnticipada").textContent = "No";
+        $("predAnticipadaNota").textContent = "La alerta va según la distancia";
     }
 }
 
