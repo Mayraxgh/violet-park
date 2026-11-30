@@ -48,7 +48,7 @@ h1{font-size:26px;margin:0;letter-spacing:-.5px;font-weight:800}
 .linea-pista{position:absolute;top:0;bottom:0;left:50%;width:210px;transform:translateX(-50%);border-left:3px dashed #5f4e93;border-right:3px dashed #5f4e93;background:#ffffff08}
 .obstaculo{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:2;width:180px;height:38px;border-radius:9px;display:grid;place-items:center;background:repeating-linear-gradient(135deg,#e3a92f 0 12px,#2a2142 12px 24px)}
 .obstaculo span{background:#2a2142;color:#f0e9ff;padding:3px 11px;border-radius:6px;font-size:11px;font-weight:700}
-.auto{position:absolute;top:245px;left:50%;margin-left:-40px;z-index:3;width:80px;height:105px;border-radius:24px 24px 16px 16px;background:linear-gradient(135deg,#b79ef0,#7a5cc7);box-shadow:0 10px 20px #00000055;transition:transform .5s ease}
+.auto{position:absolute;top:245px;left:50%;margin-left:-40px;z-index:3;width:80px;height:105px;border-radius:24px 24px 16px 16px;background:linear-gradient(135deg,#b79ef0,#7a5cc7);box-shadow:0 10px 20px #00000055;transition:transform .18s linear}
 .auto::before{content:"";position:absolute;top:20px;left:11px;width:58px;height:35px;border-radius:12px;background:#e3daf7;border:3px solid #5f43a6}
 .auto::after{content:"";position:absolute;bottom:15px;left:12px;width:56px;height:24px;border-radius:8px;background:#9479d2}
 .rueda{position:absolute;width:9px;height:23px;background:#17121f;border-radius:4px;top:29px}
@@ -76,6 +76,8 @@ h1{font-size:26px;margin:0;letter-spacing:-.5px;font-weight:800}
 .escala span{position:absolute;transform:translateX(-50%)}
 .escala span:first-child{transform:none}.escala span:last-child{transform:translateX(-100%)}
 .estado-distancia{margin-top:12px;padding:13px;border-radius:14px;background:#f5f1fc;color:#68558c;font-size:14px;font-weight:800;text-align:center}
+.prediccion{margin:8px 0 0;min-height:18px;font-size:12px;font-weight:600;color:var(--suave);text-align:center}
+.prediccion.urgente{color:#b8506b}
 
 .grafica-caja{margin-top:16px;padding:12px 12px 8px;border-radius:14px;background:#faf8ff;border:1px solid var(--borde)}
 .grafica-caja p{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--suave);display:flex;justify-content:space-between}
@@ -91,20 +93,6 @@ h1{font-size:26px;margin:0;letter-spacing:-.5px;font-weight:800}
 .fila-zona.actual{background:#f7f3ff;border-color:var(--borde)}
 .fila-zona.actual .nombre{color:var(--texto);font-weight:700}
 .z-seguro i{background:var(--verde)}.z-precaucion i{background:var(--amarillo)}.z-alerta i{background:var(--rojo)}.z-peligro i{background:#b52f53}
-
-/* PREDICCION */
-.prediccion{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:14px}
-.pred-card{background:#fff;border:1px solid var(--borde);border-radius:19px;padding:17px;box-shadow:0 8px 24px #5540800b;transition:border-color .3s,background .3s}
-.pred-card .etiqueta{display:block;margin-bottom:10px}
-.pred-numero{display:block;font-size:40px;font-weight:800;letter-spacing:-1.5px;color:var(--morado-osc);font-variant-numeric:tabular-nums;line-height:1.1}
-.pred-card .nota{margin-top:8px}
-.pred-principal{background:linear-gradient(135deg,#faf7ff,#f1eaff)}
-.pred-principal.urg-media{background:#fff8e6;border-color:#f0d9a0}
-.pred-principal.urg-media .pred-numero{color:#946a14}
-.pred-principal.urg-alta{background:#ffeef2;border-color:#f3b9c6}
-.pred-principal.urg-alta .pred-numero{color:#b8506b}
-.pred-medio{font-size:24px;font-weight:800;margin:0 0 6px;color:var(--morado-osc)}
-#lineaPronostico{fill:none;stroke:var(--rojo);stroke-width:2.2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 
 /* TARJETAS */
 .tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -159,11 +147,10 @@ footer{text-align:center;color:#9a91a8;font-size:12px;padding-top:26px}
 @media (max-width:860px){
 .panel-estacionamiento,.panel-inferior{grid-template-columns:1fr}
 .tarjetas{grid-template-columns:repeat(2,1fr)}
-.prediccion{grid-template-columns:1fr 1fr}
 header{align-items:flex-start;flex-direction:column}
 .bienvenida{flex-direction:column;align-items:flex-start;padding:22px}
 .leyenda{justify-content:flex-start}.filtro{margin-left:0}}
-@media (max-width:600px){.numero{font-size:64px}.prediccion{grid-template-columns:1fr}}
+@media (max-width:600px){.numero{font-size:64px}}
 @media (max-width:380px){.tarjetas{gap:9px}.tarjeta{padding:12px}}
 </style>
 </head>
@@ -244,7 +231,7 @@ header{align-items:flex-start;flex-direction:column}
 
         <div class="barra-caja">
             <div class="barra"><span id="barraDistancia"></span></div>
-            <i class="marca-barra" style="left:5%"></i>
+            <i class="marca-barra" style="left:3%"></i>
             <i class="marca-barra" style="left:10%"></i>
             <i class="marca-barra" style="left:20%"></i>
             <div class="escala">
@@ -256,54 +243,24 @@ header{align-items:flex-start;flex-direction:column}
         </div>
 
         <div class="estado-distancia" id="estadoDistancia">Esperando información</div>
+        <p class="prediccion" id="prediccion">Calculando velocidad...</p>
 
         <div class="grafica-caja">
-            <p><span>Últimos 60 s · línea punteada = predicción a 2 s</span><span>0 – 100 cm</span></p>
+            <p><span>Últimos 60 segundos</span><span>0 – 100 cm</span></p>
             <svg id="grafica" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Gráfica de distancia">
                 <line class="umbral" x1="0" x2="300" y1="64" y2="64"/>
                 <line class="umbral" x1="0" x2="300" y1="72" y2="72"/>
-                <line class="umbral" x1="0" x2="300" y1="76" y2="76"/>
+                <line class="umbral" x1="0" x2="300" y1="77.6" y2="77.6"/>
                 <polyline id="lineaGrafica" points=""/>
-                <polyline id="lineaPronostico" points=""/>
             </svg>
         </div>
 
         <div class="zonas">
             <div class="fila-zona z-seguro" data-zona="seguro"><i></i><span class="nombre">Distancia segura</span><span class="valor">Más de 20 cm</span></div>
             <div class="fila-zona z-precaucion" data-zona="precaucion"><i></i><span class="nombre">Precaución</span><span class="valor">11 a 20 cm</span></div>
-            <div class="fila-zona z-alerta" data-zona="alerta"><i></i><span class="nombre">Alerta</span><span class="valor">5.1 a 10 cm</span></div>
-            <div class="fila-zona z-peligro" data-zona="peligro"><i></i><span class="nombre">Peligro</span><span class="valor">5 cm o menos</span></div>
+            <div class="fila-zona z-alerta" data-zona="alerta"><i></i><span class="nombre">Alerta</span><span class="valor">Más de 3 hasta 10 cm</span></div>
+            <div class="fila-zona z-peligro" data-zona="peligro"><i></i><span class="nombre">Peligro</span><span class="valor">3 cm o menos</span></div>
         </div>
-    </article>
-
-</section>
-
-<div class="seccion-titulo">Predicción</div>
-
-<section class="prediccion">
-
-    <article class="pred-card pred-principal" id="predTarjeta">
-        <span class="etiqueta">Tiempo estimado para llegar a zona de peligro</span>
-        <strong class="pred-numero" id="predTiempo">--</strong>
-        <p class="nota" id="predMensaje">Reuniendo lecturas para predecir...</p>
-    </article>
-
-    <article class="pred-card">
-        <span class="etiqueta">Tendencia</span>
-        <p class="pred-medio" id="predTendencia">--</p>
-        <p class="nota" id="predVelocidad">Velocidad: --</p>
-    </article>
-
-    <article class="pred-card">
-        <span class="etiqueta">Distancia en 2 segundos</span>
-        <p class="pred-medio" id="predDistancia">--</p>
-        <p class="nota" id="predEstado"></p>
-    </article>
-
-    <article class="pred-card">
-        <span class="etiqueta">Confiabilidad</span>
-        <p class="pred-medio" id="predConfianza">--</p>
-        <p class="nota" id="predError">Error promedio: --</p>
     </article>
 
 </section>
@@ -362,6 +319,8 @@ header{align-items:flex-start;flex-direction:column}
         <h3>Información del sistema</h3>
         <div class="fila"><span>Sensor ultrasónico</span><span class="valor" id="sensorEstado">Esperando datos</span></div>
         <div class="fila"><span>Estado del estacionamiento</span><span class="valor" id="alertaEstado">Sin información</span></div>
+        <div class="fila"><span>Velocidad de aproximación</span><span class="valor" id="velocidad">--</span></div>
+        <div class="fila"><span>Contacto estimado en</span><span class="valor" id="contacto">--</span></div>
         <div class="fila"><span>Última actualización</span><span class="valor" id="actualizacion">--:--:--</span></div>
         <div class="fila"><span>Señal Wi-Fi del ESP32</span><span class="valor" id="wifi">--</span></div>
         <div class="fila"><span>ESP32 encendido hace</span><span class="valor" id="uptime">--</span></div>
@@ -372,9 +331,9 @@ header{align-items:flex-start;flex-direction:column}
         <h3>¿Cómo funciona Violet Park?</h3>
         <div class="aviso">
             <p>El sensor ultrasónico mide la distancia entre el automóvil y el obstáculo mientras se realiza la maniobra de reversa.</p>
-            <p>Cuando el automóvil se encuentra a más de 20 cm, se activa el LED verde. Al acercarse, se enciende el LED amarillo. Entre más se aproxima, el LED rojo parpadea y el buzzer emite sonidos. A 5 cm o menos, ambos permanecen activados continuamente.</p>
+            <p>Cuando el automóvil se encuentra a más de 20 cm, se activa el LED verde. Al acercarse, se enciende el LED amarillo. Entre más se aproxima, el LED rojo parpadea y el buzzer emite sonidos. A 3 cm o menos, ambos permanecen activados continuamente.</p>
+            <p>El ESP32 mide 25 veces por segundo, calcula la velocidad con la que te acercas y adelanta la alerta si vas rápido.</p>
             <p>El LED blanco indica cuando se detecta contacto con el sensor táctil.</p>
-            <p>La predicción ajusta una recta a las últimas lecturas para estimar la velocidad de acercamiento, el tiempo para llegar a 5 cm y la distancia dentro de 2 segundos.</p>
         </div>
     </article>
 
@@ -446,15 +405,19 @@ const RUTA_ACTUAL = FIREBASE_DATABASE + "/violetPark/actual.json";
 const RUTA_HISTORIAL = FIREBASE_DATABASE + "/violetPark/historial.json";
 
 // Solo los ultimos 300 lotes (las claves de Firebase van en orden cronologico)
-const RUTA_HISTORIAL_VIVO = RUTA_HISTORIAL + '?orderBy=%22%24key%22&limitToLast=300';
+const MAX_LOTES = 300;
+const RUTA_HISTORIAL_VIVO = RUTA_HISTORIAL + '?orderBy=%22%24key%22&limitToLast=' + MAX_LOTES;
+
+const SIN_SENAL_MS = 4000;          // sin datos nuevos del ESP32 = desconectado
+const VENTANA_GRAFICA = 60000;      // ms que muestra la grafica
 
 const $ = id => document.getElementById(id);
 
 let registrosHistorial = [];
-const lecturas = [];
+const lecturas = [];                // { t, v } para la grafica
 let ultimaFirma = null;
 let ultimoCambio = Date.now();
-let pronostico = null;
+let firebaseOk = false;
 
 const EVENTOS = {
     ESTADO: "Cambio de estado",
@@ -462,12 +425,35 @@ const EVENTOS = {
     LIBERADO: "Contacto liberado"
 };
 
+const ZONAS = {
+    SEGURO: {
+        clase: "seguro", color: "#3fa57a", zona: "seguro", resumen: "Normal",
+        detalle: "El automóvil se encuentra a una distancia segura",
+        estado: "Distancia segura"
+    },
+    PRECAUCION: {
+        clase: "precaucion", color: "#e3a92f", zona: "precaucion", resumen: "Precaución",
+        detalle: "El automóvil se está acercando al obstáculo",
+        estado: "¡Precaución!"
+    },
+    ALERTA: {
+        clase: "alerta", color: "#e5576f", zona: "alerta", resumen: "Alerta",
+        detalle: "¡Muy cerca! Reduce la velocidad",
+        estado: "¡Alerta de proximidad!"
+    },
+    PELIGRO: {
+        clase: "alerta", color: "#e5576f", zona: "peligro", resumen: "Peligro",
+        detalle: "¡Detente! El obstáculo está demasiado cerca",
+        estado: "¡PELIGRO! DETENERSE"
+    }
+};
+
 const esc = s => String(s ?? "").replace(/[&<>"]/g,
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 
 // ======================================
-// CONSULTAR FIREBASE
+// CONSULTAR FIREBASE (respaldo)
 // ======================================
 
 async function consultarFirebase(ruta) {
@@ -488,6 +474,88 @@ async function consultarFirebase(ruta) {
 
 
 // ======================================
+// DATOS EN VIVO (Firebase avisa al instante)
+// ======================================
+
+// Aplica un evento "put" o "patch" de Firebase sobre la copia local
+function aplicarCambio(base, ruta, data, esPatch) {
+
+    const partes = ruta.split("/").filter(Boolean);
+
+    if (!esPatch && partes.length === 0) {
+        return (data && typeof data === "object") ? data : {};
+    }
+
+    const raiz = (base && typeof base === "object") ? base : {};
+    let nodo = raiz;
+    const hasta = esPatch ? partes.length : partes.length - 1;
+
+    for (let i = 0; i < hasta; i++) {
+        const k = partes[i];
+        if (!nodo[k] || typeof nodo[k] !== "object") nodo[k] = {};
+        nodo = nodo[k];
+    }
+
+    if (esPatch) {
+        for (const [k, v] of Object.entries(data || {})) {
+            if (v === null) delete nodo[k];
+            else nodo[k] = v;
+        }
+    } else {
+        const k = partes[partes.length - 1];
+        if (data === null) delete nodo[k];
+        else nodo[k] = data;
+    }
+
+    return raiz;
+}
+
+function escuchar(ruta, alCambiar, alFallar, alConectar) {
+
+    if (!window.EventSource) {
+        alFallar();
+        return;
+    }
+
+    let datos = {};
+    let fallo = false;
+
+    const flujo = new EventSource(ruta);
+
+    const manejar = esPatch => evento => {
+        try {
+            const mensaje = JSON.parse(evento.data);
+            datos = aplicarCambio(datos, mensaje.path, mensaje.data, esPatch);
+            alConectar(true);
+            alCambiar(datos);
+        } catch (error) {
+            console.log("Evento no válido:", error);
+        }
+    };
+
+    const rendirse = () => {
+        if (fallo) return;
+        fallo = true;
+        flujo.close();
+        alFallar();
+    };
+
+    flujo.addEventListener("put", manejar(false));
+    flujo.addEventListener("patch", manejar(true));
+    flujo.addEventListener("cancel", rendirse);
+    flujo.addEventListener("auth_revoked", rendirse);
+
+    flujo.onopen = () => alConectar(true);
+
+    flujo.onerror = () => {
+        alConectar(false);
+        // El navegador reintenta solo; si se rinde, se usa consulta normal
+        if (flujo.readyState === EventSource.CLOSED) rendirse();
+    };
+}
+
+
+// ======================================
 // UTILIDADES
 // ======================================
 
@@ -499,6 +567,17 @@ function formatearFecha(segundos) {
     if (!Number.isFinite(n) || n < 1.6e9) return "Sin hora";
 
     return new Date(n * 1000).toLocaleString("es-MX");
+}
+
+function horaDe(segundos) {
+
+    const n = Number(segundos);
+
+    if (!Number.isFinite(n) || n < 1.6e9) {
+        return new Date().toLocaleTimeString("es-MX");
+    }
+
+    return new Date(n * 1000).toLocaleTimeString("es-MX");
 }
 
 function duracion(seg) {
@@ -535,6 +614,10 @@ function aplanar(datos) {
     agregar(datos);
 
     return salida;
+}
+
+function estadoPorDistancia(x) {
+    return x > 20 ? "SEGURO" : x > 10 ? "PRECAUCION" : x > 3 ? "ALERTA" : "PELIGRO";
 }
 
 
@@ -581,51 +664,37 @@ function marcarZona(nombre) {
 
 
 // ======================================
-// GRAFICA EN VIVO (ultimos 60 s)
+// GRAFICA EN VIVO (ultimos 60 s, por tiempo real)
 // ======================================
 
 function dibujarGrafica() {
 
-    const W = 300, H = 80, MAX = 100, PASO = W / 62;
+    const W = 300, H = 80, MAX = 100;
+    const ahora = Date.now();
 
-    const y = v => H - Math.min(MAX, Math.max(0, v)) / MAX * H;
+    while (lecturas.length && ahora - lecturas[0].t > VENTANA_GRAFICA) {
+        lecturas.shift();
+    }
 
+    const y = v => (H - Math.min(MAX, Math.max(0, v)) / MAX * H).toFixed(1);
     const puntos = [];
 
-    lecturas.forEach((v, i) => {
-
-        if (v === null) return;
-
-        const x = (i + 60 - lecturas.length) * PASO;
-
-        puntos.push(x.toFixed(1) + "," + y(v).toFixed(1));
+    lecturas.forEach(p => {
+        if (p.v === null) return;
+        const x = W - (ahora - p.t) / VENTANA_GRAFICA * W;
+        puntos.push(x.toFixed(1) + "," + y(p.v));
     });
 
-    $("lineaGrafica").setAttribute("points", puntos.join(" "));
-
-    // Linea punteada: prediccion a 2 segundos
+    // La ultima lectura sigue vigente hasta "ahora"
     const ultima = lecturas[lecturas.length - 1];
+    if (ultima && ultima.v !== null) puntos.push(W + "," + y(ultima.v));
 
-    if (pronostico !== null && ultima !== null && ultima !== undefined) {
-
-        const xL = 59 * PASO;
-        const xF = xL + 2 * PASO;
-
-        $("lineaPronostico").setAttribute("points",
-            xL.toFixed(1) + "," + y(ultima).toFixed(1) + " " +
-            xF.toFixed(1) + "," + y(pronostico).toFixed(1));
-
-    } else {
-
-        $("lineaPronostico").setAttribute("points", "");
-    }
+    $("lineaGrafica").setAttribute("points", puntos.join(" "));
 }
 
 function registrarLectura(valor) {
 
-    lecturas.push(valor);
-
-    if (lecturas.length > 60) lecturas.shift();
+    lecturas.push({ t: Date.now(), v: valor });
 
     dibujarGrafica();
 }
@@ -635,273 +704,228 @@ function registrarLectura(valor) {
 // MONITOR EN TIEMPO REAL
 // ======================================
 
-async function actualizar() {
+function revisarSenal() {
 
-    try {
-
-        const d = await consultarFirebase(RUTA_ACTUAL);
-
-        if (!d) {
-            throw new Error("No hay datos actuales en Firebase");
-        }
-
-        // ESP32 activo? (cada envio trae un "pulso" distinto)
-        const firma = d.pulso ?? d.actualizacion;
-
-        if (firma !== ultimaFirma) {
-            ultimaFirma = firma;
-            ultimoCambio = Date.now();
-            $("actualizacion").textContent = new Date().toLocaleTimeString("es-MX");
-        }
-
-        const sinSenal = Date.now() - ultimoCambio > 6000;
-
-        $("avisoESP").hidden = !sinSenal;
-        $("conexion").classList.toggle("online", !sinSenal);
-        $("conexionTexto").textContent =
-            sinSenal ? "ESP32 sin enviar datos" : "En vivo · Firebase";
-
-        const distanciaValida =
-            d.distancia !== null &&
-            d.distancia !== undefined &&
-            Number.isFinite(Number(d.distancia));
-
-        const zona = $("zonaAuto");
-
-        pronostico = d.dist_prevista != null ? Number(d.dist_prevista) : null;
-
-        if (!distanciaValida) {
-
-            $("distancia").textContent = "--";
-            $("distanciaDetalle").textContent = "No se recibió una lectura válida";
-            $("barraDistancia").style.width = "0%";
-            $("barraDistancia").style.background = "#d7d2df";
-            $("estadoDistancia").textContent = "Esperando una lectura del sensor";
-            $("sensorEstado").textContent = "Sin lectura";
-            $("alertaEstado").textContent = "Sin información";
-            $("auto").style.transform = "translateY(0px)";
-            zona.className = "zona-estacionamiento";
-            marcarZona(null);
-            registrarLectura(null);
-
-        } else {
-
-            const distancia = Number(d.distancia);
-
-            $("distancia").textContent = distancia.toFixed(1);
-            $("sensorEstado").textContent = "Funcionando";
-
-            $("barraDistancia").style.width =
-                Math.max(0, Math.min(100, distancia)) + "%";
-
-            const avance = Math.max(0, Math.min(140, (100 - distancia) * 1.4));
-
-            $("auto").style.transform = "translateY(-" + avance + "px)";
-
-            registrarLectura(distancia);
-
-            if (distancia > 20) {
-
-                zona.className = "zona-estacionamiento seguro";
-                $("barraDistancia").style.background = "#3fa57a";
-                $("distanciaDetalle").textContent = "El automóvil se encuentra a una distancia segura";
-                $("estadoDistancia").textContent = "Distancia segura";
-                $("alertaEstado").textContent = "Normal";
-                marcarZona("seguro");
-
-            } else if (distancia > 10) {
-
-                zona.className = "zona-estacionamiento precaucion";
-                $("barraDistancia").style.background = "#e3a92f";
-                $("distanciaDetalle").textContent = "El automóvil se está acercando al obstáculo";
-                $("estadoDistancia").textContent = "¡Precaución!";
-                $("alertaEstado").textContent = "Precaución";
-                marcarZona("precaucion");
-
-            } else if (distancia > 5) {
-
-                zona.className = "zona-estacionamiento alerta";
-                $("barraDistancia").style.background = "#e5576f";
-                $("distanciaDetalle").textContent = "¡Muy cerca! Reduce la velocidad";
-                $("estadoDistancia").textContent = "¡Alerta de proximidad!";
-                $("alertaEstado").textContent = "Alerta";
-                marcarZona("alerta");
-
-            } else {
-
-                zona.className = "zona-estacionamiento alerta";
-                $("barraDistancia").style.background = "#e5576f";
-                $("distanciaDetalle").textContent = "¡Detente! El obstáculo está demasiado cerca";
-                $("estadoDistancia").textContent = "¡PELIGRO! DETENERSE";
-                $("alertaEstado").textContent = "Peligro";
-                marcarZona("peligro");
-            }
-        }
-
-        actualizarLED("blanco", !!d.led_blanco, "Contacto detectado");
-        actualizarLED("verde", !!d.led_verde, "Distancia segura");
-        actualizarLED("amarillo", !!d.led_amarillo, "Precaución");
-        actualizarLED("rojo", !!d.led_rojo, "Alerta activa");
-
-        $("buzzerTexto").textContent = d.buzzer ? "Activo" : "Apagado";
-        ponerEstado("buzzerEstado", !!d.buzzer, "Emitiendo sonido", "Sin sonido", "alerta");
-
-        $("tactilTexto").textContent = d.tactil ? "Detectado" : "Libre";
-        ponerEstado("tactilEstado", !!d.tactil, "Hay contacto", "Esperando contacto");
-
-        // DATOS EXTRA DEL ESP32
-
-        $("wifi").textContent = d.wifi_rssi != null ? calidadWifi(d.wifi_rssi) : "--";
-        $("uptime").textContent = d.uptime != null ? duracion(d.uptime) : "--";
-        $("touchValor").textContent = d.touch_valor ?? "--";
-
-        mostrarPrediccion(d);
-
-    } catch (error) {
-
+    if (!firebaseOk) {
         $("conexion").classList.remove("online");
         $("conexionTexto").textContent = "Sin conexión con Firebase";
         $("sensorEstado").textContent = "Revisar conexión";
-
-        console.log("Error de Firebase:", error);
-    }
-}
-
-
-// ======================================
-// PREDICCION (la calcula el ESP32)
-// ======================================
-
-const DIST_PELIGRO_WEB = 5;
-
-const CLASES_ESTADO = {
-    SEGURO: "seguro-h",
-    PRECAUCION: "precaucion-h",
-    ALERTA: "alerta-h",
-    PELIGRO: "peligro-h"
-};
-
-const TENDENCIAS = {
-    ACERCANDO: "Acercándose",
-    ALEJANDO: "Alejándose",
-    ESTABLE: "Estable"
-};
-
-function mostrarPrediccion(d) {
-
-    const tarjeta = $("predTarjeta");
-
-    tarjeta.classList.remove("urg-alta", "urg-media");
-
-    if (!d.tendencia) {
-
-        $("predTiempo").textContent = "--";
-        $("predMensaje").textContent = "Reuniendo lecturas para predecir...";
-        $("predTendencia").textContent = "--";
-        $("predVelocidad").textContent = "Velocidad: --";
-        $("predDistancia").textContent = "--";
-        $("predEstado").innerHTML = "";
-        $("predConfianza").textContent = "--";
-        $("predError").textContent = "Error promedio: --";
-
         return;
     }
 
-    const tiempo = d.tiempo_peligro;
+    const sinSenal = Date.now() - ultimoCambio > SIN_SENAL_MS;
 
-    let texto = "--";
-    let mensaje;
+    $("avisoESP").hidden = !sinSenal;
+    $("conexion").classList.toggle("online", !sinSenal);
+    $("conexionTexto").textContent =
+        sinSenal ? "ESP32 sin enviar datos" : "En vivo · Firebase";
+}
 
-    if (d.tendencia === "ACERCANDO" && tiempo != null) {
+function pintarPrediccion(d, distancia) {
 
-        if (Number(tiempo) <= 0) {
+    const caja = $("prediccion");
+    const vel = d.velocidad != null ? Number(d.velocidad) : NaN;
+    const ttc = d.tiempo_contacto != null ? Number(d.tiempo_contacto) : NaN;
 
-            texto = "¡Ya!";
-            mensaje = "Ya estás en la zona de peligro (" + DIST_PELIGRO_WEB + " cm o menos)";
-            tarjeta.classList.add("urg-alta");
+    caja.classList.remove("urgente");
 
-        } else {
+    if (distancia === null || !Number.isFinite(vel)) {
+        caja.textContent = distancia === null ? "" : "Calculando velocidad...";
+        $("velocidad").textContent = "--";
+        $("contacto").textContent = "--";
+        return;
+    }
 
-            texto = Number(tiempo).toFixed(1) + " s";
-            mensaje = "A este ritmo llegarás a " + DIST_PELIGRO_WEB + " cm en " + texto;
+    if (vel < 0) {
 
-            if (tiempo < 2) tarjeta.classList.add("urg-alta");
-            else if (tiempo < 5) tarjeta.classList.add("urg-media");
+        let texto = "Acercándose a " + Math.abs(vel).toFixed(0) + " cm/s";
+
+        if (Number.isFinite(ttc)) {
+            texto += " · contacto en " + ttc.toFixed(1) + " s";
+            caja.classList.toggle("urgente", ttc < 2);
         }
 
-    } else if (d.tendencia === "ACERCANDO") {
+        caja.textContent = texto;
+        $("velocidad").textContent = Math.abs(vel).toFixed(1) + " cm/s (acercándose)";
+        $("contacto").textContent = Number.isFinite(ttc) ? ttc.toFixed(1) + " s" : "--";
 
-        mensaje = "Te acercas, pero sin riesgo en los próximos 30 segundos";
+    } else if (vel > 0) {
 
-    } else if (d.tendencia === "ALEJANDO") {
-
-        mensaje = "Te estás alejando del obstáculo";
+        caja.textContent = "Alejándose a " + vel.toFixed(0) + " cm/s";
+        $("velocidad").textContent = vel.toFixed(1) + " cm/s (alejándose)";
+        $("contacto").textContent = "Sin riesgo";
 
     } else {
 
-        mensaje = "El automóvil está prácticamente detenido";
+        caja.textContent = "Automóvil detenido";
+        $("velocidad").textContent = "0 cm/s";
+        $("contacto").textContent = "Sin riesgo";
+    }
+}
+
+function pintarActual(d) {
+
+    if (!d || typeof d !== "object" || !Object.keys(d).length) return;
+
+    // ESP32 activo? (cada envio trae un "pulso" distinto)
+    const firma = d.pulso ?? d.actualizacion;
+
+    if (firma !== ultimaFirma) {
+
+        // El primer dato puede ser viejo: no cuenta como "en vivo"
+        if (ultimaFirma !== null) ultimoCambio = Date.now();
+
+        ultimaFirma = firma;
+        $("actualizacion").textContent = horaDe(d.actualizacion);
     }
 
-    $("predTiempo").textContent = texto;
-    $("predMensaje").textContent = mensaje;
+    revisarSenal();
 
-    $("predTendencia").textContent = TENDENCIAS[d.tendencia] || "--";
+    const distanciaValida =
+        d.distancia !== null &&
+        d.distancia !== undefined &&
+        Number.isFinite(Number(d.distancia));
 
-    $("predVelocidad").textContent =
-        "Velocidad: " + Math.abs(Number(d.velocidad)).toFixed(1) + " cm/s";
+    const zona = $("zonaAuto");
 
-    $("predDistancia").textContent =
-        Number(d.dist_prevista).toFixed(1) + " cm";
+    if (!distanciaValida) {
 
-    $("predEstado").innerHTML =
-        `<span class="etiqueta-historial ${CLASES_ESTADO[d.estado_previsto] || "seguro-h"}">${esc(d.estado_previsto)}</span>`;
+        $("distancia").textContent = "--";
+        $("distanciaDetalle").textContent = "No se recibió una lectura válida";
+        $("barraDistancia").style.width = "0%";
+        $("barraDistancia").style.background = "#d7d2df";
+        $("estadoDistancia").textContent = "Esperando una lectura del sensor";
+        $("sensorEstado").textContent = "Sin lectura";
+        $("alertaEstado").textContent = "Sin información";
+        $("auto").style.transform = "translateY(0px)";
+        zona.className = "zona-estacionamiento";
+        marcarZona(null);
+        registrarLectura(null);
+        pintarPrediccion(d, null);
 
-    $("predConfianza").textContent =
-        d.pred_confianza != null ? d.pred_confianza + " %" : "--";
+    } else {
 
-    $("predError").textContent =
-        d.pred_error != null
-            ? "Error promedio: " + Number(d.pred_error).toFixed(1) + " cm (" + d.pred_n + " pruebas)"
-            : "Error promedio: calculando...";
+        const distancia = Number(d.distancia);
+
+        $("distancia").textContent = distancia.toFixed(1);
+        $("sensorEstado").textContent = "Funcionando";
+
+        $("barraDistancia").style.width =
+            Math.max(0, Math.min(100, distancia)) + "%";
+
+        const avance = Math.max(0, Math.min(140, (100 - distancia) * 1.4));
+
+        $("auto").style.transform = "translateY(-" + avance + "px)";
+
+        registrarLectura(distancia);
+
+        // Se usa el estado del ESP32 (ya incluye la prediccion por velocidad)
+        const nombre = ZONAS[d.estado] ? d.estado : estadoPorDistancia(distancia);
+        const z = ZONAS[nombre];
+
+        zona.className = "zona-estacionamiento " + z.clase;
+        $("barraDistancia").style.background = z.color;
+        $("alertaEstado").textContent = z.resumen;
+        marcarZona(z.zona);
+
+        if (d.anticipado) {
+            $("distanciaDetalle").textContent = "Te acercas rápido: la alerta se adelantó";
+            $("estadoDistancia").textContent = z.estado + " (anticipada)";
+        } else {
+            $("distanciaDetalle").textContent = z.detalle;
+            $("estadoDistancia").textContent = z.estado;
+        }
+
+        pintarPrediccion(d, distancia);
+    }
+
+    actualizarLED("blanco", !!d.led_blanco, "Contacto detectado");
+    actualizarLED("verde", !!d.led_verde, "Distancia segura");
+    actualizarLED("amarillo", !!d.led_amarillo, "Precaución");
+    actualizarLED("rojo", !!d.led_rojo, "Alerta activa");
+
+    $("buzzerTexto").textContent = d.buzzer ? "Activo" : "Apagado";
+    ponerEstado("buzzerEstado", !!d.buzzer, "Emitiendo sonido", "Sin sonido", "alerta");
+
+    $("tactilTexto").textContent = d.tactil ? "Detectado" : "Libre";
+    ponerEstado("tactilEstado", !!d.tactil, "Hay contacto", "Esperando contacto");
+
+    // DATOS EXTRA DEL ESP32
+
+    $("wifi").textContent = d.wifi_rssi != null ? calidadWifi(d.wifi_rssi) : "--";
+    $("uptime").textContent = d.uptime != null ? duracion(d.uptime) : "--";
+    $("touchValor").textContent = d.touch_valor ?? "--";
+}
+
+// Respaldo: si el navegador no permite la conexion en vivo
+let sondeoActual = null;
+
+function sondearActual() {
+
+    if (sondeoActual) return;
+
+    const consultar = async () => {
+        try {
+            const d = await consultarFirebase(RUTA_ACTUAL);
+            firebaseOk = true;
+            pintarActual(d || {});
+        } catch (error) {
+            firebaseOk = false;
+            revisarSenal();
+            console.log("Error de Firebase:", error);
+        }
+    };
+
+    consultar();
+    sondeoActual = setInterval(consultar, 1000);
 }
 
 
 // ======================================
-// HISTORIAL (se actualiza solo)
+// HISTORIAL (se actualiza al instante)
 // ======================================
+
+function mostrarHistorial(datos) {
+
+    const claves = Object.keys(datos || {}).sort();
+
+    // Se descartan los lotes mas viejos para no acumular memoria
+    claves.slice(0, Math.max(0, claves.length - MAX_LOTES))
+        .forEach(k => delete datos[k]);
+
+    registrosHistorial = aplanar(claves.slice(-MAX_LOTES).map(k => datos[k]));
+
+    $("totalRegistros").textContent = registrosHistorial.length;
+
+    const distancias = registrosHistorial
+        .filter(r => r.distancia != null)
+        .map(r => Number(r.distancia))
+        .filter(Number.isFinite);
+
+    $("distanciaMinima").textContent =
+        distancias.length ? Math.min(...distancias).toFixed(1) + " cm" : "-- cm";
+
+    const ultimo = registrosHistorial[registrosHistorial.length - 1];
+
+    $("ultimaDistancia").textContent =
+        ultimo && ultimo.distancia != null
+            ? Number(ultimo.distancia).toFixed(1) + " cm"
+            : "-- cm";
+
+    $("totalContactos").textContent =
+        registrosHistorial.filter(r => r.evento === "CONTACTO").length;
+
+    $("cargadoHistorial").textContent =
+        "· actualizado " + new Date().toLocaleTimeString("es-MX");
+
+    pintarHistorial();
+}
 
 async function cargarHistorial() {
 
     try {
 
-        const datos = await consultarFirebase(RUTA_HISTORIAL_VIVO);
-
-        registrosHistorial = aplanar(datos);
-
-        $("totalRegistros").textContent = registrosHistorial.length;
-
-        const distancias = registrosHistorial
-            .filter(r => r.distancia != null)
-            .map(r => Number(r.distancia))
-            .filter(Number.isFinite);
-
-        $("distanciaMinima").textContent =
-            distancias.length ? Math.min(...distancias).toFixed(1) + " cm" : "-- cm";
-
-        const ultimo = registrosHistorial[registrosHistorial.length - 1];
-
-        $("ultimaDistancia").textContent =
-            ultimo && ultimo.distancia != null
-                ? Number(ultimo.distancia).toFixed(1) + " cm"
-                : "-- cm";
-
-        $("totalContactos").textContent =
-            registrosHistorial.filter(r => r.evento === "CONTACTO").length;
-
-        $("cargadoHistorial").textContent =
-            "· actualizado " + new Date().toLocaleTimeString("es-MX");
-
-        pintarHistorial();
+        mostrarHistorial(await consultarFirebase(RUTA_HISTORIAL_VIVO) || {});
 
     } catch (error) {
 
@@ -962,22 +986,14 @@ function pintarHistorial() {
         </tr>`).join("");
 }
 
-// Firebase avisa al instante cuando el ESP32 guarda algo nuevo
-function escucharHistorial() {
+let sondeoHistorial = null;
 
-    if (!window.EventSource) return;
+function sondearHistorial() {
 
-    let espera;
+    if (sondeoHistorial) return;
 
-    const recargar = () => {
-        clearTimeout(espera);
-        espera = setTimeout(cargarHistorial, 150);
-    };
-
-    const flujo = new EventSource(RUTA_HISTORIAL_VIVO);
-
-    flujo.addEventListener("put", recargar);
-    flujo.addEventListener("patch", recargar);
+    cargarHistorial();
+    sondeoHistorial = setInterval(cargarHistorial, 5000);
 }
 
 
@@ -993,13 +1009,13 @@ function exportarHistorial() {
     }
 
     const encabezado = [
-        "Tiempo", "Distancia", "Estado", "Evento", "LED rojo",
+        "Tiempo", "Distancia", "Estado", "Evento", "Velocidad (cm/s)", "LED rojo",
         "LED blanco", "LED amarillo", "LED verde", "Buzzer", "Tactil"
     ];
 
     const filas = registrosHistorial.map(r => [
         formatearFecha(r.segundos), r.distancia, r.estado,
-        EVENTOS[r.evento] || EVENTOS.ESTADO,
+        EVENTOS[r.evento] || EVENTOS.ESTADO, r.velocidad,
         r.led_rojo, r.led_blanco, r.led_amarillo, r.led_verde,
         r.buzzer, r.tactil
     ]);
@@ -1011,7 +1027,7 @@ function exportarHistorial() {
         .join("\n");
 
     const archivo = new Blob(
-        ["\uFEFF" + contenido],
+        ["﻿" + contenido],
         { type: "text/csv;charset=utf-8;" }
     );
 
@@ -1029,12 +1045,22 @@ function exportarHistorial() {
 // INICIAR
 // ======================================
 
-actualizar();
-cargarHistorial();
-escucharHistorial();
+escuchar(
+    RUTA_ACTUAL,
+    pintarActual,
+    sondearActual,
+    ok => { firebaseOk = ok; revisarSenal(); }
+);
 
-setInterval(actualizar, 1000);
-setInterval(cargarHistorial, 3000);   // respaldo por si falla el aviso en vivo
+escuchar(
+    RUTA_HISTORIAL_VIVO,
+    mostrarHistorial,
+    sondearHistorial,
+    () => {}
+);
+
+setInterval(revisarSenal, 1000);     // detecta si el ESP32 deja de enviar
+setInterval(dibujarGrafica, 1000);   // desplaza la grafica aunque no haya datos
 
 </script>
 
