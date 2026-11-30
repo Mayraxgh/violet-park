@@ -82,6 +82,15 @@ h1{font-size:26px;margin:0;letter-spacing:-.5px;font-weight:800}
 .pred-badge{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:800;background:var(--lavanda);color:var(--morado-osc)}
 .pred-badge.acercando{background:#ffe5eb;color:#b8506b}
 .pred-badge.alejando{background:#e2f5eb;color:#2f7d5c}
+.pred-principal{display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:14px;border-radius:17px;background:linear-gradient(115deg,#f3edff,#fbf1f8);border:1px solid var(--borde);transition:background .3s,border-color .3s}
+.pred-principal .pred-icono{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:15px;background:var(--morado);color:#fff;font-size:24px}
+.pred-principal small{display:block;font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--morado);text-transform:uppercase}
+.pred-principal strong{display:block;font-size:19px;font-weight:800;color:var(--texto);margin:3px 0 2px;line-height:1.3}
+.pred-principal p{margin:0;font-size:13px;color:var(--suave)}
+.pred-principal.urgente{background:linear-gradient(115deg,#ffe5eb,#fff3f5);border-color:#f6c9d3}
+.pred-principal.urgente .pred-icono{background:var(--rojo)}
+.pred-principal.urgente strong{color:#a22848}
+.pred-principal.tranquilo .pred-icono{background:var(--verde)}
 .pred-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .pred-item{background:#f8f5ff;border:1px solid #eee6fc;border-radius:15px;padding:15px;transition:background .3s,border-color .3s}
 .pred-item span{display:block;font-size:12px;color:var(--suave)}
@@ -285,8 +294,17 @@ header{align-items:flex-start;flex-direction:column}
 <section class="panel">
 
     <div class="pred-cabecera">
-        <h3>Predicción de movimiento</h3>
+        <h3>Predicción</h3>
         <span class="pred-badge" id="predMovimiento">Esperando datos</span>
+    </div>
+
+    <div class="pred-principal" id="predPrincipal">
+        <div class="pred-icono">➜</div>
+        <div>
+            <small>Predicción</small>
+            <strong id="predTexto">Esperando datos del ESP32...</strong>
+            <p id="predDetalle">La predicción aparece cuando el sensor envía lecturas.</p>
+        </div>
     </div>
 
     <div class="pred-grid">
@@ -782,6 +800,69 @@ function revisarSenal() {
 const ANTICIPACION = 0.4;
 const MAX_ADELANTO = 8;
 
+// Frase principal de la prediccion
+const ZONAS_ABAJO = [
+    { limite: 20, nombre: "Precaución" },
+    { limite: 10, nombre: "Alerta" },
+    { limite: 3,  nombre: "Peligro" }
+];
+
+function fraseParaPrediccion(distancia, vel, ttc, prevista) {
+
+    const caja = $("predPrincipal");
+    caja.classList.remove("urgente", "tranquilo");
+
+    if (distancia === null) {
+        $("predTexto").textContent = "Sin lectura del sensor";
+        $("predDetalle").textContent = "Acerca un objeto al sensor ultrasónico para predecir el movimiento.";
+        return;
+    }
+
+    if (!Number.isFinite(vel)) {
+        $("predTexto").textContent = "Calculando la predicción...";
+        $("predDetalle").textContent = "El ESP32 necesita unas lecturas para estimar la velocidad.";
+        return;
+    }
+
+    if (vel < 0) {
+
+        const siguiente = ZONAS_ABAJO.find(z => distancia > z.limite);
+
+        if (siguiente) {
+            const t = (distancia - siguiente.limite) / Math.abs(vel);
+            $("predTexto").textContent =
+                "Llegará a la zona de " + siguiente.nombre + " en " + t.toFixed(1) + " s";
+        } else {
+            $("predTexto").textContent = Number.isFinite(ttc)
+                ? "¡Tocará el obstáculo en " + ttc.toFixed(1) + " s!"
+                : "¡Está a punto de tocar el obstáculo!";
+        }
+
+        $("predDetalle").textContent =
+            "Se acerca a " + Math.abs(vel).toFixed(1) + " cm/s · en 0.4 s estará a " +
+            prevista.toFixed(1) + " cm" +
+            (Number.isFinite(ttc) ? " · contacto en " + ttc.toFixed(1) + " s" : "");
+
+        if (!siguiente || (Number.isFinite(ttc) && ttc < 1.5) || siguiente.limite <= 10) {
+            caja.classList.add("urgente");
+        }
+
+    } else if (vel > 0) {
+
+        $("predTexto").textContent = "Se aleja del obstáculo: no hay riesgo de choque";
+        $("predDetalle").textContent =
+            "Se aleja a " + vel.toFixed(1) + " cm/s · en 0.4 s estará a " +
+            (distancia + vel * ANTICIPACION).toFixed(1) + " cm";
+        caja.classList.add("tranquilo");
+
+    } else {
+
+        $("predTexto").textContent = "Detenido: se mantendrá a " + distancia.toFixed(1) + " cm";
+        $("predDetalle").textContent = "Mientras no se mueva, la zona no va a cambiar.";
+        caja.classList.add("tranquilo");
+    }
+}
+
 function pintarPrediccion(d, distancia) {
 
     const vel = d.velocidad != null ? Number(d.velocidad) : NaN;
@@ -805,6 +886,7 @@ function pintarPrediccion(d, distancia) {
         $("predAnticipadaNota").textContent = "Esperando lectura";
         $("predRiesgoTexto").textContent = "Sin datos";
         barra.style.width = "0%";
+        fraseParaPrediccion(distancia, vel, ttc, 0);
         return;
     }
 
@@ -826,7 +908,10 @@ function pintarPrediccion(d, distancia) {
 
     // Distancia prevista (misma formula que el ESP32)
     const adelanto = vel < 0 ? Math.min(MAX_ADELANTO, -vel * ANTICIPACION) : 0;
-    $("predDistancia").textContent = Math.max(0, distancia - adelanto).toFixed(1) + " cm";
+    const prevista = Math.max(0, distancia - adelanto);
+    $("predDistancia").textContent = prevista.toFixed(1) + " cm";
+
+    fraseParaPrediccion(distancia, vel, ttc, prevista);
 
     // Tiempo al contacto y riesgo
     let riesgo = 0, texto = "Sin riesgo", color = "#3fa57a";
